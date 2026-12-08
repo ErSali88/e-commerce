@@ -1,3 +1,5 @@
+
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import './Home.css';
 
@@ -10,7 +12,7 @@ function Home() {
             nombre: 'iPhone 16',
             marca: 'Apple',
             descripcion: '128 GB · Negro',
-            precio: '899 €',
+            precio: 899,
             imagen: '/images/iphone-16.png',
             etiqueta: 'Destacado'
         },
@@ -19,7 +21,7 @@ function Home() {
             nombre: 'Samsung Galaxy S25',
             marca: 'Samsung',
             descripcion: '256 GB · Gris oscuro',
-            precio: '849 €',
+            precio: 849,
             imagen: '/images/samsung-s25.png',
             etiqueta: 'Novedad'
         },
@@ -28,18 +30,91 @@ function Home() {
             nombre: 'Xiaomi 15',
             marca: 'Xiaomi',
             descripcion: '256 GB · Gris oscuro',
-            precio: '800 €',
+            precio: 800,
             imagen: '/images/xiaomi-15.png',
             etiqueta: 'Novedad'
         }
     ];
 
+    // Estado del carrito
+    const [carrito, setCarrito] = useState([]);
+    const [carritoAbierto, setCarritoAbierto] = useState(false);
+
+    // Calcula el número total de unidades
+    const cantidadTotal = carrito.reduce(
+        (total, producto) => total + producto.cantidad,
+        0
+    );
+
+    // Calcula el precio total
+    const precioTotal = carrito.reduce(
+        (total, producto) => total + producto.precio * producto.cantidad,
+        0
+    );
+
+    // Añade un producto al carrito
+    const agregarAlCarrito = (producto) => {
+
+        setCarrito((carritoActual) => {
+
+            const productoExistente = carritoActual.find(
+                (item) => item.id === producto.id
+            );
+
+            if (productoExistente) {
+
+                return carritoActual.map((item) =>
+                    item.id === producto.id
+                        ? { ...item, cantidad: item.cantidad + 1 }
+                        : item
+                );
+
+            }
+
+            return [
+                ...carritoActual,
+                { ...producto, cantidad: 1 }
+            ];
+
+        });
+
+    };
+
+    // Elimina un producto del carrito
+    const eliminarDelCarrito = (id) => {
+
+        setCarrito((carritoActual) =>
+            carritoActual.filter((producto) => producto.id !== id)
+        );
+
+    };
+
+    // Modifica la cantidad de un producto
+    const cambiarCantidad = (id, cambio) => {
+
+        setCarrito((carritoActual) =>
+            carritoActual
+                .map((producto) =>
+                    producto.id === id
+                        ? {
+                            ...producto,
+                            cantidad: producto.cantidad + cambio
+                        }
+                        : producto
+                )
+                .filter((producto) => producto.cantidad > 0)
+        );
+
+    };
+
     return (
+
         <div className="home-page">
 
             {/* BANNER PRINCIPAL */}
 
             <section className="hero-section">
+
                 <div className="hero-container">
 
                     <div className="hero-content">
@@ -65,6 +140,7 @@ function Home() {
                         </a>
 
                         <div className="hero-features">
+
                             <div>
                                 <strong>Últimos</strong>
                                 <span>lanzamientos</span>
@@ -79,11 +155,13 @@ function Home() {
                                 <strong>Calidad</strong>
                                 <span>garantizada</span>
                             </div>
+
                         </div>
 
                     </div>
 
                     <div className="hero-image-container">
+
                         <img
                             src="/images/iphone-16.png"
                             alt="iPhone 16 visto desde delante y detrás"
@@ -94,9 +172,11 @@ function Home() {
                             <span>APPLE</span>
                             <strong>iPhone 16</strong>
                         </div>
+
                     </div>
 
                 </div>
+
             </section>
 
 
@@ -107,6 +187,7 @@ function Home() {
                 <div className="products-heading">
 
                     <div>
+
                         <span className="section-label">
                             NUESTRA SELECCIÓN
                         </span>
@@ -116,6 +197,7 @@ function Home() {
                         <p>
                             Descubre algunos de nuestros smartphones.
                         </p>
+
                     </div>
 
                     <span className="products-count">
@@ -124,6 +206,156 @@ function Home() {
 
                 </div>
 
+
+                {/* CARRITO DE COMPRA */}
+
+                <div className="cart-container">
+
+                    <button
+                        type="button"
+                        className="cart-toggle"
+                        onClick={() => setCarritoAbierto(!carritoAbierto)}
+                        aria-expanded={carritoAbierto}
+                    >
+                        <span>🛒 Mi carrito</span>
+
+                        <span className="cart-counter">
+                            {cantidadTotal}
+                        </span>
+
+                        <span>
+                            {carritoAbierto ? '▲' : '▼'}
+                        </span>
+
+                    </button>
+
+
+                    {/* CONTENIDO DESPLEGABLE */}
+
+                    {carritoAbierto && (
+
+                        <div className="cart-dropdown">
+
+                            <div className="cart-header">
+
+                                <h3>Mi carrito</h3>
+
+                                <button
+                                    type="button"
+                                    className="cart-close"
+                                    onClick={() => setCarritoAbierto(false)}
+                                >
+                                    ✕
+                                </button>
+
+                            </div>
+
+
+                            {carrito.length === 0 ? (
+
+                                <p className="cart-empty">
+                                    Tu carrito está vacío.
+                                </p>
+
+                            ) : (
+
+                                <>
+
+                                    <div className="cart-products">
+
+                                        {carrito.map((producto) => (
+
+                                            <div
+                                                className="cart-product"
+                                                key={producto.id}
+                                            >
+
+                                                <img
+                                                    src={producto.imagen}
+                                                    alt={producto.nombre}
+                                                />
+
+                                                <div className="cart-product-info">
+
+                                                    <strong>
+                                                        {producto.nombre}
+                                                    </strong>
+
+                                                    <span>
+                                                        {producto.precio.toLocaleString('es-ES')} €
+                                                    </span>
+
+                                                    <div className="cart-quantity">
+
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => cambiarCantidad(producto.id, -1)}
+                                                        >
+                                                            -
+                                                        </button>
+
+                                                        <span>
+                                                            {producto.cantidad}
+                                                        </span>
+
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => cambiarCantidad(producto.id, 1)}
+                                                        >
+                                                            +
+                                                        </button>
+
+                                                    </div>
+
+                                                </div>
+
+                                                <button
+                                                    type="button"
+                                                    className="cart-remove"
+                                                    onClick={() => eliminarDelCarrito(producto.id)}
+                                                    aria-label={`Eliminar ${producto.nombre}`}
+                                                >
+                                                    🗑
+                                                </button>
+
+                                            </div>
+
+                                        ))}
+
+                                    </div>
+
+
+                                    <div className="cart-total">
+
+                                        <span>Total:</span>
+
+                                        <strong>
+                                            {precioTotal.toLocaleString('es-ES')} €
+                                        </strong>
+
+                                    </div>
+
+
+                                    <button
+                                        type="button"
+                                        className="cart-clear"
+                                        onClick={() => setCarrito([])}
+                                    >
+                                        Vaciar carrito
+                                    </button>
+
+                                </>
+
+                            )}
+
+                        </div>
+
+                    )}
+
+                </div>
+
+
+                {/* TARJETAS DE PRODUCTOS */}
 
                 <div className="products-grid">
 
@@ -161,24 +393,28 @@ function Home() {
                                     {producto.descripcion}
                                 </p>
 
+
                                 <div className="product-bottom">
 
                                     <div>
+
                                         <span className="price-label">
                                             Precio
                                         </span>
 
                                         <strong className="product-price">
-                                            {producto.precio}
+                                            {producto.precio.toLocaleString('es-ES')} €
                                         </strong>
+
                                     </div>
 
-                                    <Link
-                                        to="/login"
+                                    <button
+                                        type="button"
                                         className="product-button"
+                                        onClick={() => agregarAlCarrito(producto)}
                                     >
-                                        Ver más →
-                                    </Link>
+                                        Añadir al carrito +
+                                    </button>
 
                                 </div>
 
@@ -227,7 +463,9 @@ function Home() {
             </section>
 
         </div>
+
     );
+
 }
 
 export default Home;
